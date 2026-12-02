@@ -15,6 +15,7 @@ Regole:
 Il percorso della cartella del sito può essere cambiato con la variabile
 d'ambiente SITE_DIR (default: docs).
 """
+import hashlib
 import json
 import os
 import re
@@ -22,6 +23,25 @@ import sys
 from pathlib import Path
 
 IGNORED_FILES = {".ds_store", ".gitkeep", "thumbs.db", "desktop.ini", "manifest.json"}
+
+
+def natural_key(name: str):
+    """Ordine "naturale" sul nome senza estensione: foto 2 prima di foto 10,
+    "IMG (1)" dopo "IMG" (come in Esplora file / Finder)."""
+    stem = name.rsplit(".", 1)[0] if "." in name else name
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", stem)]
+
+
+def content_hash(folder: Path, names: list) -> str:
+    """Hash breve del contenuto del giorno: finisce nell'URL (?v=...) così i telefoni
+    che hanno già salvato offline un file lo riscaricano quando viene sostituito."""
+    h = hashlib.sha1()
+    for name in names:
+        h.update(name.encode("utf-8"))
+        with open(folder / name, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                h.update(chunk)
+    return h.hexdigest()[:10]
 
 
 def build_manifest(days_dir: Path) -> dict:
@@ -36,7 +56,7 @@ def build_manifest(days_dir: Path) -> dict:
         files = []
         readme = None
 
-        for item in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
+        for item in sorted(folder.iterdir(), key=lambda p: natural_key(p.name)):
             if not item.is_file():
                 continue
 
@@ -61,6 +81,7 @@ def build_manifest(days_dir: Path) -> dict:
         entry = {"files": files}
         if readme:
             entry["readme"] = readme
+        entry["v"] = content_hash(folder, files + ([readme] if readme else []))
         manifest["days"][folder.name] = entry
 
     return manifest
