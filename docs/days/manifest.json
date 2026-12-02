@@ -4,133 +4,156 @@
       "files": [
         "pensiero.txt"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "ffb3316b9b"
     },
     "02": {
       "files": [
         "foto.jpg",
         "vocale_whatsapp.opus"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "95e900ed18"
     },
     "03": {
       "files": [
         "ricetta.pdf"
-      ]
+      ],
+      "v": "c844f49876"
     },
     "04": {
       "files": [
         "Lettera di Natale.docx"
-      ]
+      ],
+      "v": "352f527df5"
     },
     "05": {
       "files": [
         "biglietto.rtf"
-      ]
+      ],
+      "v": "e38a7b9e3f"
     },
     "06": {
       "files": [
         "video.mp4"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "03ac6d6fb5"
     },
     "07": {
       "files": [
         "animazione.webm"
-      ]
+      ],
+      "v": "1658c2d85f"
     },
     "08": {
       "files": [
         "1_neve.png",
         "2_bosco.webp",
         "3_sera.jpg"
-      ]
+      ],
+      "v": "d4403ed183"
     },
     "09": {
       "files": [],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "91dd0a98d2"
     },
     "10": {
       "files": [
         "melodia.m4a"
-      ]
+      ],
+      "v": "1e7caf2c3c"
     },
     "11": {
       "files": [
         "poesia.txt"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "48fad2f4ef"
     },
     "12": {
       "files": [
         "albero.svg",
         "girandola.gif"
-      ]
+      ],
+      "v": "2099b616aa"
     },
     "13": {
       "files": [
         "cartolina.png",
         "vocale.opus"
-      ]
+      ],
+      "v": "57ca42712f"
     },
     "14": {
       "files": [
         "buono.pdf"
-      ]
+      ],
+      "v": "7cddb9a361"
     },
     "15": {
       "files": [
         "foto.jpg",
         "programma.docx"
-      ]
+      ],
+      "v": "9f0818067a"
     },
     "16": {
       "files": [
         "video.mp4"
-      ]
+      ],
+      "v": "f16605ccef"
     },
     "17": {
       "files": [
         "canzone.mp3"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "6a6c6f85ca"
     },
     "18": {
       "files": [
         "pensiero.rtf"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "7d87071f85"
     },
     "19": {
       "files": [
         "inverno.webp",
         "storia.txt"
-      ]
+      ],
+      "v": "7d8f1adab8"
     },
     "20": {
       "files": [
         "saluto.webm"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "c5f9f4714b"
     },
     "21": {
       "files": [
         "lista_regali.pdf",
         "ringraziamenti.docx"
-      ]
+      ],
+      "v": "8cf482470d"
     },
     "22": {
       "files": [
         "a_mattino.jpg",
         "b_notte.jpg"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "669617141e"
     },
     "23": {
       "files": [
         "campanelle.wav",
         "vigilia.png"
-      ]
+      ],
+      "v": "bf0d9a144c"
     },
     "24": {
       "files": [
@@ -139,7 +162,8 @@
         "3_messaggio.opus",
         "4_cartolina.pdf"
       ],
-      "readme": "Readme.md"
+      "readme": "Readme.md",
+      "v": "ce4bd320ea"
     }
   }
 }
