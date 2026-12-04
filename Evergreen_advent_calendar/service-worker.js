@@ -1,11 +1,17 @@
 // Bump this value whenever the app shell changes, so old caches are dropped.
-const CACHE_VERSION = 'advent-v6.0.0';
+const CACHE_VERSION = 'advent-v6.0.1';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 const CDN_CACHE = `cdn-${CACHE_VERSION}`;
 // Daily files are NOT tied to the app version: they are stored under URLs that contain
 // a content hash (?v=...), so they stay valid across app updates and are pruned explicitly.
 const CONTENT_CACHE = 'advent-content';
+// Big files (long videos, albums) are streamed from the network and not stored offline:
+// iPhone Safari has a small storage quota and a Range response built from a cached
+// file is loaded fully in memory.
+const MAX_OFFLINE_BYTES = 30 * 1024 * 1024;
+const tooBigForCache = (response) =>
+  Number(response.headers.get('content-length') || 0) > MAX_OFFLINE_BYTES;
 
 // App shell: everything needed to start the app offline.
 // A missing file here must never break the installation (see "install" below).
@@ -170,6 +176,10 @@ async function syncContent(urls, keep) {
       try {
         if (await cache.match(url)) continue;
         const response = await fetch(url);
+        if (tooBigForCache(response)) {
+          response.body?.cancel();
+          continue;
+        }
         if (response.ok && response.status === 200) await cache.put(url, response);
       } catch {
         // Offline or failed: it will be retried at the next visit
@@ -272,7 +282,9 @@ self.addEventListener('fetch', (event) => {
         const cached = await cache.match(request);
         if (cached) return cached;
         const response = await fetch(request);
-        if (response.ok && response.status === 200) cache.put(request, response.clone());
+        if (response.ok && response.status === 200 && !tooBigForCache(response)) {
+          cache.put(request, response.clone());
+        }
         return response;
       })
     );

@@ -529,19 +529,64 @@ window.AdventMediaViewer = (() => {
     notifyState();
   }
 
-  function downloadCurrentFile() {
+  const MIME_BY_EXT = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
+    mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', m4v: 'video/mp4',
+    mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg',
+    pdf: 'application/pdf', txt: 'text/plain', md: 'text/markdown',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    rtf: 'application/rtf'
+  };
+  // Above this size the file is not loaded in memory (iPhone Safari would run out of it)
+  const MAX_SHARE_BYTES = 60 * 1024 * 1024;
+
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function triggerAnchorDownload(href, name, newTab) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = name;
+    a.rel = 'noopener';
+    if (newTab) a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // iOS ignores the "download" attribute for many file types and replaces the app with the
+  // file. The share sheet ("Save image", "Save to Files") is the reliable way there.
+  async function downloadCurrentFile() {
     if (!session.allowDownload) return null;
     const file = getCurrentFile();
     if (!file) return null;
 
-    const a = document.createElement('a');
-    a.href = file.url;
-    a.download = file.name;
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    if (isIosDevice() && navigator.share && navigator.canShare) {
+      try {
+        const res = await fetch(file.url);
+        const length = Number(res.headers.get('content-length') || 0);
+        if (res.ok && length <= MAX_SHARE_BYTES) {
+          const blob = await res.blob();
+          const ext = getExt(file.name);
+          const type = blob.type || MIME_BY_EXT[ext] || 'application/octet-stream';
+          const shareFile = new File([blob], file.name, { type });
+          if (navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({ files: [shareFile], title: file.name });
+            return tr('downloadStarted', { file: file.name });
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return null; // user closed the share sheet
+        // any other error: fall through to the classic download
+      }
+      // Large file or sharing not possible: open it in a new tab (long-press / Share to save)
+      triggerAnchorDownload(file.url, file.name, true);
+      return tr('downloadStarted', { file: file.name });
+    }
 
+    triggerAnchorDownload(file.url, file.name, false);
     return tr('downloadStarted', { file: file.name });
   }
 
@@ -615,9 +660,16 @@ window.AdventMediaViewer = (() => {
       if (index === session.activeFileIndex) btn.classList.add('is-active');
 
       const shortName = file.name.replace(/\.[^.]+$/, '');
+      // With many files (e.g. 20+ photos) long names would fill the whole screen:
+      // show a compact "n" label and keep the full name as tooltip.
+      const compact = session.files.length > 6;
+      const label = compact ? String(index + 1) : shortName;
+      btn.title = file.name;
+      btn.setAttribute('aria-label', `${index + 1}/${session.files.length} - ${file.name}`);
+      if (compact) btn.classList.add('media-tab--compact');
       btn.innerHTML = `
         <i data-lucide="${getFileIcon(file.type)}"></i>
-        <span>${escapeHtml(shortName)}</span>
+        <span>${escapeHtml(label)}</span>
       `;
 
       btn.addEventListener('click', async () => {
@@ -632,6 +684,15 @@ window.AdventMediaViewer = (() => {
     });
 
     refreshIcons();
+
+    // Scroll the (single-row) tab bar so the active tab is always visible
+    const active = bar.querySelector('.media-tab.is-active');
+    if (active) {
+      requestAnimationFrame(() => {
+        const target = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+        bar.scrollLeft = Math.max(0, target);
+      });
+    }
   }
 
   /* =========================================================

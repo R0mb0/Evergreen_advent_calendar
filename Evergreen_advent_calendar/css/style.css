@@ -1237,10 +1237,19 @@ body {
 /* Tabs for days with more than one file */
 .media-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;            /* one scrollable row: 20+ files must not fill the screen */
   gap: 0.45rem;
   padding: 0 1.4rem 0.75rem;
   border-bottom: 1px solid rgba(59, 44, 53, 0.08);
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.media-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .media-tabs[hidden] {
@@ -1263,9 +1272,27 @@ body {
   transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
+.media-tab {
+  flex: 0 0 auto;
+  max-width: 14rem;
+  white-space: nowrap;
+}
+
+.media-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-tab--compact {
+  min-width: 2.6rem;
+  justify-content: center;
+  padding: 0.42rem 0.7rem;
+}
+
 .media-tab svg {
   width: 15px;
   height: 15px;
+  flex-shrink: 0;
 }
 
 .media-tab:hover {

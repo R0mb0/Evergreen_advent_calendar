@@ -607,8 +607,8 @@
       MediaViewer.toggleCommentView();
     });
 
-    els.btnDownloadMedia.addEventListener('click', () => {
-      const msg = MediaViewer.downloadCurrentFile();
+    els.btnDownloadMedia.addEventListener('click', async () => {
+      const msg = await MediaViewer.downloadCurrentFile();
       if (msg) showToast(msg);
     });
 
